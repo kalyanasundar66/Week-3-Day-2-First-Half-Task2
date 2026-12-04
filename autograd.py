@@ -1,130 +1,114 @@
 
-# Task 2: Autograd using PyTorch
-
 import torch
 import time
 
-print("=" * 55)
-print("TASK 2 - AUTOGRAD")
-print("=" * 55)
+
+print("TASK 2 - AUTOGRAD USING PYTORCH")
+print("-" * 50)
 
 
-# --------------------------------------------------
-# 1. Calculate Gradients using Autograd
-# --------------------------------------------------
+# 1. Calculate gradients using Autograd
 
-print("\n1. CALCULATING GRADIENTS")
+print("\n1. GRADIENT CALCULATION")
 
-# Create weight and bias tensors
-w = torch.tensor(1.0, requires_grad=True)
-b = torch.tensor(0.0, requires_grad=True)
-
-# Calculate loss
-loss = (w * 2 + b - 10) ** 2
-
-print("Weight:", w.item())
-print("Bias:", b.item())
-print("Loss:", loss.item())
-
-# Calculate gradients automatically
-loss.backward()
-
-# Display gradients
-print("\nGradients:")
-print("w.grad =", w.grad.item())
-print("b.grad =", b.grad.item())
-
-
-# --------------------------------------------------
-# 2. Manual Gradient Descent for 30 Steps
-# --------------------------------------------------
-
-print("\n2. MANUAL GRADIENT DESCENT")
-
-# Initialize weight and bias
+# Create weight and bias
 weight = torch.tensor(1.0, requires_grad=True)
 bias = torch.tensor(0.0, requires_grad=True)
 
-# Set learning rate
+# Calculate the loss
+loss = (weight * 2 + bias - 10) ** 2
+
+print("Weight:", weight.item())
+print("Bias:", bias.item())
+print("Loss:", loss.item())
+
+# Let PyTorch calculate the gradients
+loss.backward()
+
+print("\nCalculated Gradients:")
+print("Weight gradient:", weight.grad.item())
+print("Bias gradient:", bias.grad.item())
+
+
+# 2. Manual gradient descent for 30 steps
+
+print("\n2. MANUAL GRADIENT DESCENT")
+
+weight = torch.tensor(1.0, requires_grad=True)
+bias = torch.tensor(0.0, requires_grad=True)
+
 learning_rate = 0.05
 
-# Train for 30 steps
 for step in range(30):
 
-    # Calculate loss
-    current_loss = (weight * 2 + bias - 10) ** 2
+    # Calculate the loss
+    loss = (weight * 2 + bias - 10) ** 2
 
     # Calculate gradients
-    current_loss.backward()
+    loss.backward()
 
-    # Update parameters without tracking gradients
+    # Update weight and bias
     with torch.no_grad():
         weight -= learning_rate * weight.grad
         bias -= learning_rate * bias.grad
 
-    # Clear gradients before next iteration
+    # Clear gradients before the next step
     weight.grad.zero_()
     bias.grad.zero_()
 
-    # Print progress every 5 steps
+    # Display progress after every 5 steps
     if (step + 1) % 5 == 0:
         print(
             f"Step {step + 1}: "
-            f"Loss = {current_loss.item():.6f}, "
+            f"Loss = {loss.item():.6f}, "
             f"Weight = {weight.item():.4f}, "
             f"Bias = {bias.item():.4f}"
         )
 
 print("\nFinal Weight:", weight.item())
 print("Final Bias:", bias.item())
-
 print("Final Prediction:", (weight * 2 + bias).item())
 
 
-# --------------------------------------------------
-# 3. Demonstrate Gradient Accumulation
-# --------------------------------------------------
+# 3. Demonstrate gradient accumulation
 
 print("\n3. GRADIENT ACCUMULATION")
 
-# Create separate tensors
-w_test = torch.tensor(1.0, requires_grad=True)
-b_test = torch.tensor(0.0, requires_grad=True)
+test_weight = torch.tensor(1.0, requires_grad=True)
+test_bias = torch.tensor(0.0, requires_grad=True)
 
 # First backward pass
-loss1 = (w_test * 2 + b_test - 10) ** 2
-loss1.backward()
+loss = (test_weight * 2 + test_bias - 10) ** 2
+loss.backward()
 
 print("\nAfter first backward():")
-print("w.grad =", w_test.grad.item())
-print("b.grad =", b_test.grad.item())
+print("Weight gradient:", test_weight.grad.item())
+print("Bias gradient:", test_bias.grad.item())
 
-# Second backward pass without clearing gradients
-loss2 = (w_test * 2 + b_test - 10) ** 2
-loss2.backward()
+# Run backward() again without clearing the gradients
+loss = (test_weight * 2 + test_bias - 10) ** 2
+loss.backward()
 
 print("\nAfter second backward() without zeroing:")
-print("w.grad =", w_test.grad.item())
-print("b.grad =", b_test.grad.item())
+print("Weight gradient:", test_weight.grad.item())
+print("Bias gradient:", test_bias.grad.item())
 
-# Clear accumulated gradients
-w_test.grad.zero_()
-b_test.grad.zero_()
+# Clear the accumulated gradients
+test_weight.grad.zero_()
+test_bias.grad.zero_()
 
-print("\nAfter zeroing gradients:")
-print("w.grad =", w_test.grad.item())
-print("b.grad =", b_test.grad.item())
+print("\nAfter clearing gradients:")
+print("Weight gradient:", test_weight.grad.item())
+print("Bias gradient:", test_bias.grad.item())
 
 
-# --------------------------------------------------
-# 4. Bonus: CPU and GPU Matrix Multiplication
-# --------------------------------------------------
+# 4. CPU and GPU matrix multiplication
 
 print("\n4. CPU AND GPU MATRIX MULTIPLICATION")
 
-# Create two large random matrices
 size = 1024
 
+# Create two random matrices
 matrix_a = torch.randn(size, size)
 matrix_b = torch.randn(size, size)
 
@@ -140,7 +124,7 @@ cpu_time = (time.perf_counter() - start_time) / 3
 
 print(f"CPU Average Time: {cpu_time:.6f} seconds")
 
-# Check GPU availability
+# Check whether a GPU is available
 if torch.cuda.is_available():
 
     device = torch.device("cuda")
@@ -149,7 +133,7 @@ if torch.cuda.is_available():
     gpu_a = matrix_a.to(device)
     gpu_b = matrix_b.to(device)
 
-    # Warm up GPU
+    # Warm up the GPU
     for _ in range(2):
         gpu_result = torch.matmul(gpu_a, gpu_b)
 
@@ -168,23 +152,22 @@ if torch.cuda.is_available():
     print(f"GPU Average Time: {gpu_time:.6f} seconds")
 
     if gpu_time > 0:
-        print(f"GPU Speedup: {cpu_time / gpu_time:.2f}x")
+        speedup = cpu_time / gpu_time
+        print(f"GPU Speedup: {speedup:.2f}x")
 
 else:
     print("\nGPU is not available.")
     print("CPU benchmark completed successfully.")
-    print("Use Google Colab GPU for GPU comparison.")
+    print("Use Google Colab with GPU runtime for GPU comparison.")
 
 
-# --------------------------------------------------
-# 5. Final Summary
-# --------------------------------------------------
+# 5. Final summary
 
-print("\n" + "=" * 55)
+print("\n" + "-" * 50)
 print("TASK 2 COMPLETED SUCCESSFULLY!")
-print("=" * 55)
+print("-" * 50)
 
-print("Expected w.grad = -32.0")
-print("Expected b.grad = -16.0")
+print("Expected weight gradient: -32.0")
+print("Expected bias gradient: -16.0")
 
-print("Autograd, gradient descent and accumulation tested.")
+print("Autograd, gradient descent and gradient accumulation tested.")
